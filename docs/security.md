@@ -70,7 +70,7 @@ the container; `drush cr` clears it. A site installed before can remove
 ## HSTS
 
 The app's router sends HSTS for a year, without `includeSubDomains`,
-through a middleware of its own, `<project>-hsts` (`compose.yaml`). To
+through a middleware of its own, `<project>_hsts` (`compose.yaml`). To
 opt out, drop it from the router's middlewares. Do not also send the
 header from a Drupal module. For what HSTS costs and how tunneled sites
 differ, see devopsy-template-traefik's
