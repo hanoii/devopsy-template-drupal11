@@ -131,7 +131,8 @@ devopsy-template-drupal11 is Drupal 11 on FrankenPHP with MariaDB, run with [dev
 - FrankenPHP's file capability is removed (`setcap -r`), and the app listens on 8080: execve refuses a binary whose file capabilities the bounding set lacks, so with `cap_drop: [ALL]` the upstream binary's `cap_net_bind_service=ep` keeps it from starting.
 - alwaysup runs the upstream Caddy image unchanged, whose binary carries the same capability, hence its `cap_add: [NET_BIND_SERVICE]`.
 - A container that calls another one over HTTP names it in its own `NO_PROXY` and `no_proxy` (alwaysup's `app`), and a check on its own loopback skips the proxy (`curl --noproxy`, busybox `wget -Y off`): behind an HTTP proxy Docker gives every container the server's list, which names no service, and a request for one would go to the proxy.
-- The entrypoint only hashes the basic-auth password, removes symlinks from public files and in place of `public/` and `private/`, and creates `public/` and `private/`.
+- The entrypoint only hashes the basic-auth password, removes symlinks from public files and in place of `public/` and `private/`, creates `public/` and `private/`, and keeps the web server from starting until the database takes connections, 60 s at most.
+- The wait is for the web server only (`frankenphp`), never drush or another command, which may run while the database is meant to be down (an import).
 - The entrypoint fails with a message saying which, when `storage` is not a mount (missing on the read-only root, or in the container's own filesystem, gone at its next recreate), or `public/` or `private/` is not a directory, not creatable, or there and not writable by the container's user.
 - `drush` is a wrapper for `--root` only.
 - Never drush as root (`--user 0`, `--shell app --user root`): what it writes (compiled Twig in `/tmp/php`, files in storage) is root's, which the app cannot replace, and a root without capabilities cannot write into the app's own directories at all; run it as the app, `exec`'s default user.
@@ -200,6 +201,16 @@ for u in /sites/default/files/css/css_t.css /core/misc/drupal.js /core/misc/logo
   echo "$u"; devopsy exec -T app curl -sI "http://localhost:8080$u" | grep -i -E '^HTTP|cache-control|nosniff|content-security'
 done
 devopsy exec -T app sh -c 'cd storage/public && rm -rf css/css_t.css t'
+```
+
+The web server waits for its database (a 500 without the wait): with the database stopped, the app's port stays closed and a request through alwaysup is held, then gets the page once the database starts, and the app's log says how long it waited:
+
+```sh
+devopsy stop database && devopsy restart app
+devopsy exec -T app curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/       # 000
+(sleep 10 && devopsy start database) &
+devopsy exec -T alwaysup wget -Y off -S -O /dev/null http://127.0.0.1:8080/ 2>&1 | grep 'HTTP/'  # 200, after about 10 s
+devopsy logs app | grep 'entrypoint:'
 ```
 
 On a server, the site's HTTPS answer carries `Strict-Transport-Security: max-age=31536000`:

@@ -76,4 +76,37 @@ for dir in "$STORAGE_DIR/public" "$STORAGE_DIR/private"; do
   fi
 done
 
+# The web server waits for the database: at a server's boot Docker starts
+# every container at once, whatever depends_on says, and Drupal would answer
+# 500 until MariaDB takes connections. Meanwhile the port is closed, and
+# alwaysup holds the visitors. The connection is Drupal's own, from the same
+# variables (web/sites/default/settings.php). After 60 s it starts anyway,
+# and the site's own errors say what is wrong.
+if [ "${1:-}" = frankenphp ]; then
+  start=$(date +%s)
+  gave_up=
+  # shellcheck disable=SC2016 # PHP's variables, not the shell's.
+  until out=$(php -r '
+    try {
+      new PDO("mysql:host=" . getenv("DB_HOST") . ";dbname=" . getenv("DB_NAME"),
+        getenv("DB_USER"), getenv("DB_PASSWORD"), [PDO::ATTR_TIMEOUT => 2]);
+    }
+    catch (PDOException $e) {
+      fwrite(STDERR, $e->getMessage() . "\n");
+      exit(1);
+    }' 2>&1); do
+    waited=$(( $(date +%s) - start ))
+    if [ "$waited" -ge 60 ]; then
+      echo "entrypoint: cannot connect to the database after 60 s, starting the web server anyway: $out" >&2
+      gave_up=1
+      break
+    fi
+    sleep 1
+  done
+  waited=$(( $(date +%s) - start ))
+  if [ -z "$gave_up" ] && [ "$waited" -gt 1 ]; then
+    echo "entrypoint: connected to the database after $waited s" >&2
+  fi
+fi
+
 exec "$@"
