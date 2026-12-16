@@ -104,7 +104,7 @@ those requests out of the access log. Change it there, or per target in
 
 ## Updates
 
-The image builds on FrankenPHP's floating `1-php8.4-trixie` tag, and
+The image builds on FrankenPHP's floating `1-php8.5-trixie` tag, and
 devopsy builds with `--pull`, so every release builds on that tag's
 current image and PHP updates come with releases, never before. After a
 PHP advisory,

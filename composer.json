@@ -11,9 +11,9 @@
     ],
     "require": {
         "composer/installers": "^2.3",
-        "drupal/core-composer-scaffold": "^11.4",
-        "drupal/core-recipe-unpack": "^11.4",
-        "drupal/core-recommended": "^11.4",
+        "drupal/core-composer-scaffold": "^11.5",
+        "drupal/core-recipe-unpack": "^11.5",
+        "drupal/core-recommended": "^11.5",
         "drush/drush": "^13.8"
     },
     "conflict": {
@@ -34,7 +34,7 @@
         },
         "sort-packages": true,
         "platform": {
-            "php": "8.4.0"
+            "php": "8.5.0"
         }
     },
     "extra": {

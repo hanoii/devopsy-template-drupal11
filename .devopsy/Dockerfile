@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Drupal on FrankenPHP (Caddy + PHP 8.4), built on the server by
+# Drupal on FrankenPHP (Caddy + PHP 8.5), built on the server by
 # `devopsy @<target> --release` (build mode, devopsy's default). Code is owned by root and
 # read-only; the only writable paths at runtime are /tmp and the storage and
 # logs mounts (compose.yaml). No USER and no user of its own here:
@@ -23,7 +23,7 @@
 ########################################
 # Base: PHP runtime shared by build and app
 ########################################
-FROM dunglas/frankenphp:1-php8.4-trixie AS base
+FROM dunglas/frankenphp:1-php8.5-trixie AS base
 
 RUN install-php-extensions apcu gd intl opcache pdo_mysql zip
 
