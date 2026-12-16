@@ -2,7 +2,7 @@
 
 ## The image
 
-The image (`.devopsy/Dockerfile`) is FrankenPHP, Caddy with PHP 8.4. The
+The image (`.devopsy/Dockerfile`) is FrankenPHP, Caddy with PHP 8.5. The
 code is owned by root and only readable. The image has no setuid or
 setgid binaries and no file capabilities. FrankenPHP's capability for
 ports below 1024 is removed, and the app listens on 8080.
